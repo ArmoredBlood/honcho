@@ -12,8 +12,12 @@ class FakeOpenAIEmbeddingsAPI:
         self.embedding: list[float] = embedding
         self.calls: list[dict[str, Any]] = []
 
-    async def create(self, *, model: str, input: str | list[str]) -> SimpleNamespace:
-        self.calls.append({"model": model, "input": input})
+    async def create(
+        self, *, model: str, input: str | list[str], dimensions: int | None = None
+    ) -> SimpleNamespace:
+        self.calls.append(
+            {"model": model, "input": input, "dimensions": dimensions}
+        )
         if isinstance(input, list):
             data = [SimpleNamespace(embedding=self.embedding) for _ in input]
         else:
@@ -51,7 +55,11 @@ async def test_openai_embedding_client_uses_configured_model_and_dimensions(
 
     assert embedding == [0.1] * 8
     assert fake_embeddings.calls == [
-        {"model": "text-embedding-3-small", "input": ["hello world"]}
+        {
+            "model": "text-embedding-3-small",
+            "input": ["hello world"],
+            "dimensions": 8,
+        }
     ]
 
 
